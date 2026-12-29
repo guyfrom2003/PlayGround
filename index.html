@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="icon" href="data:,">
+  <title>Petal & Palette — a little coloring garden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Petal and Palette home">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span>petal<span class="brand-amp">&</span>palette</span>
+      </a>
+      <div class="top-note"><span class="sun-dot"></span> YOUR LITTLE MOMENT OF CALM</div>
+      <button class="icon-button reset-button" id="resetButton" type="button" title="Start this page over"><span aria-hidden="true">↺</span><span class="reset-label">Start over</span></button>
+    </header>
+
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">THE BOTANICAL COLORING CLUB <span>·</span> NO. 04</p>
+        <h1 id="pageTitle">A garden in <em>full bloom</em></h1>
+        <p class="subtitle">Choose a color, then tap a little space to bring it to life.</p>
+      </div>
+      <div class="progress-card" aria-live="polite">
+        <div class="progress-copy"><span class="progress-label">YOUR CANVAS</span><span id="progressText">0 <span class="muted">/</span> 96 colored</span></div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+      </div>
+    </section>
+
+    <section class="workbench" aria-label="Flower coloring game">
+      <aside class="palette-panel">
+        <div class="panel-heading"><div><span class="eyebrow">PICK YOUR PALETTE</span><h2>Color story</h2></div><span class="palette-flower" aria-hidden="true">✿</span></div>
+        <div class="palette-tabs" role="tablist" aria-label="Color palette groups">
+          <button class="palette-tab active" role="tab" aria-selected="true" data-palette="bloom">Bloom</button>
+          <button class="palette-tab" role="tab" aria-selected="false" data-palette="garden">Garden</button>
+          <button class="palette-tab" role="tab" aria-selected="false" data-palette="glow">Glow</button>
+        </div>
+        <div class="swatches" id="swatches" aria-label="Available colors"></div>
+        <div class="selected-color-card">
+          <span class="selected-preview" id="selectedPreview"></span>
+          <span><small>YOUR COLOR</small><strong id="selectedName">Peony pink</strong></span>
+          <span class="selected-check" aria-hidden="true">✓</span>
+        </div>
+        <div class="palette-hint"><span class="hint-sparkle">✦</span><span>Little tip<br><strong>Fill each tiny petal</strong> one at a time for the most magical detail.</span></div>
+        <div class="palette-footer"><span class="tiny-leaf">❧</span> There are no wrong colors here.</div>
+      </aside>
+
+      <div class="art-area">
+        <div class="art-toolbar"><span class="art-name"><span class="art-indicator"></span> Garden study <span class="art-divider">/</span> <span>01</span></span><div class="art-actions"><button id="undoButton" class="tool-button" type="button" title="Undo last color"><span aria-hidden="true">↶</span> Undo</button><span class="toolbar-divider"></span><span class="zoom-label">✳ &nbsp;100%</span></div></div>
+        <div class="paper-frame">
+          <div class="paper-mat">
+            <svg id="flowerArt" class="flower-art" viewBox="0 0 760 620" role="img" aria-label="Detailed outlined botanical bouquet with a large dahlia, small flowers, buds and leaves to color"></svg>
+            <div class="paper-caption"><span>F L O R A &nbsp;  / &nbsp;  S T U D Y</span><span>DRAWN WITH A LITTLE LOVE</span></div>
+          </div>
+        </div>
+        <div class="art-footnote"><span><span class="footnote-icon">☝</span> Tap an outlined shape to fill it</span><span id="remainingText">96 tiny spaces to color</span></div>
+      </div>
+    </section>
+    <footer class="page-footer"><span>Made for slow mornings & happy hearts</span><span>✿ &nbsp; TAKE YOUR TIME &nbsp; ✿</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
