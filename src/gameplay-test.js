@@ -47,18 +47,44 @@ for (const x of [4.8, 15.6]) {
 }
 
 const slingshot = new THREE.Group(); slingshot.position.set(-5.7, 0, 0); scene.add(slingshot);
-const forkL = new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,3.2,10), woodMat("#9a5a32"));
-forkL.position.set(-.55,1.55,.0); forkL.rotation.z=-.12; forkL.castShadow=true; slingshot.add(forkL);
-const forkR = forkL.clone(); forkR.position.x=.55; forkR.rotation.z=.12; slingshot.add(forkR);
-const base = new THREE.Mesh(new THREE.BoxGeometry(1.5,.25,1.0), woodMat("#704126")); base.position.y=.18; base.castShadow=true; slingshot.add(base);
 
-const anchorL = new THREE.Vector3(-.67,3.05,0), anchorR=new THREE.Vector3(.67,3.05,0);
-const pouch = new THREE.Mesh(new THREE.SphereGeometry(.48,20,12), new THREE.MeshStandardMaterial({color:"#4a3024",roughness:.75}));
-pouch.scale.set(1,.28,.7); pouch.position.set(0,2.95,0); scene.add(pouch);
+// Polished, genuinely curved wooden Y-frame.
+const woodMain = woodMat("#9a5a32");
+const woodDark = woodMat("#58301f");
+const woodLight = woodMat("#b8733e");
+const handle = new THREE.Mesh(new THREE.CapsuleGeometry(.24, 1.25, 8, 16), woodMain);
+handle.position.set(0, .72, 0); handle.castShadow = true; handle.receiveShadow = true; slingshot.add(handle);
+const grip = new THREE.Mesh(new THREE.CapsuleGeometry(.265, 1.05, 8, 16), woodDark);
+grip.position.set(0, .72, 0); grip.castShadow = true; slingshot.add(grip);
 
-const bandMat = new THREE.MeshStandardMaterial({color:"#c47a41",roughness:.42});
-const bandL = new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,8),bandMat);
-const bandR = bandL.clone(); scene.add(bandL,bandR);
+function curvedArm(side) {
+  const points = [];
+  for (let i=0;i<=12;i++) {
+    const t=i/12;
+    points.push(new THREE.Vector3(side*(.18+t*.55), .18+t*2.55+t*t*.48, 0));
+  }
+  const curve = new THREE.CatmullRomCurve3(points);
+  const arm = new THREE.Mesh(new THREE.TubeGeometry(curve,32,.19,12,false), woodMain);
+  arm.castShadow=true; arm.receiveShadow=true; slingshot.add(arm);
+  const fork = new THREE.Mesh(new THREE.SphereGeometry(.28,20,12), woodLight);
+  fork.scale.set(.82,.70,1); fork.position.copy(points.at(-1)); fork.castShadow=true; slingshot.add(fork);
+  const notch = new THREE.Mesh(new THREE.TorusGeometry(.205,.035,8,18), woodDark);
+  notch.position.copy(points.at(-1)); notch.rotation.x=Math.PI/2; notch.castShadow=true; slingshot.add(notch);
+}
+curvedArm(-1); curvedArm(1);
+
+const base = new THREE.Mesh(new THREE.BoxGeometry(1.55,.28,1.15), woodDark);
+base.position.set(0,.16,0); base.castShadow=true; base.receiveShadow=true; slingshot.add(base);
+
+const anchorL = new THREE.Vector3(-.73,3.15,.08).add(slingshot.position);
+const anchorR = new THREE.Vector3(.73,3.15,.08).add(slingshot.position);
+const pouch = new THREE.Mesh(new THREE.SphereGeometry(.48,24,16), new THREE.MeshStandardMaterial({color:"#3a2017",roughness:.78,metalness:.02}));
+pouch.scale.set(1,.28,.70); pouch.position.set(-5.7,3.02,0); pouch.castShadow=true; scene.add(pouch);
+
+const bandMat = new THREE.MeshStandardMaterial({color:"#d48a4a",roughness:.38,metalness:.03});
+const bandL = new THREE.Mesh(new THREE.CylinderGeometry(.055,.045,1,10,1,false),bandMat);
+const bandR = bandL.clone();
+for (const band of [bandL,bandR]) { band.castShadow=true; band.receiveShadow=true; scene.add(band); }
 
 const charlie = new Charlie(physics, { visualScale: .36, physicsEnabled: true });
 scene.add(charlie.mesh);
@@ -76,7 +102,7 @@ const dotGeometry=new THREE.SphereGeometry(.055,8,6);
 const dots=[];
 for(let i=0;i<30;i++){const dot=new THREE.Mesh(dotGeometry,new THREE.MeshBasicMaterial({color:i%3===0?"#f7df9b":"#d99a58",transparent:true,opacity:.9-i*.012}));dot.visible=false;scene.add(dot);dots.push(dot);}
 
-const raycaster=new THREE.Raycaster();
+const raycaster=new THREE.Raycaster(); raycaster.params.Mesh.threshold=.05; const dragOffset=new THREE.Vector3();
 const aimingPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
 const ndc=new THREE.Vector2();
 function mousePoint(event){const rect=mount.getBoundingClientRect();ndc.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);raycaster.setFromCamera(ndc,camera);const point=new THREE.Vector3();return raycaster.ray.intersectPlane(aimingPlane,point)?point:null;}
@@ -86,17 +112,21 @@ function setPower(v){document.querySelector("#power-fill").style.width=`${Math.r
 
 mount.addEventListener("pointerdown",event=>{
   if(state!=="READY"&&state!=="AIMING")return;
-  const point=mousePoint(event); if(!point)return;
-  const p=charlie.mesh.position.clone(); p.y+=.72;
-  if(point.distanceTo(p)>1.35)return;
-  aiming=true; setState("AIMING"); charlie.setExpression("nervous"); mount.setPointerCapture(event.pointerId);
+  event.preventDefault();
+  const rect=mount.getBoundingClientRect(); ndc.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  const visibleHits=raycaster.intersectObject(charlie.mesh,true).filter(hit=>hit.object.isMesh);
+  if(!visibleHits.length)return;
+  dragOffset.copy(visibleHits[0].point).sub(charlie.mesh.position);
+  aiming=true; setState("AIMING"); charlie.setExpression("nervous"); charlie.setAnimation("idle");
+  try { mount.setPointerCapture(event.pointerId); } catch (_) {}
 });
+mount.addEventListener("pointercancel",()=>{ if(aiming) reset(false); });
 mount.addEventListener("pointermove",event=>{
   if(!aiming)return;
   const point=mousePoint(event); if(!point)return;
-  let delta=point.clone().sub(origin);
-  const backward=new THREE.Vector3(-1,0,0), projected=delta.clone();
-  projected.z=0;
+  let delta=point.clone().sub(dragOffset).sub(origin);
+  const projected=delta.clone(); projected.z=0;
   // Clamp in a full world-space capsule; allow vertical and backward aim.
   if(projected.length()>MAX_PULL) projected.multiplyScalar(MAX_PULL/projected.length());
   currentPoint.copy(origin).add(projected);
@@ -105,7 +135,8 @@ mount.addEventListener("pointermove",event=>{
   setPower(pull);
   updateBands(); updateTrajectory();
 });
-mount.addEventListener("pointerup",()=>{
+mount.addEventListener("pointerup",event=>{
+  try { if(mount.hasPointerCapture?.(event.pointerId)) mount.releasePointerCapture(event.pointerId); } catch (_) {}
   if(!aiming)return; aiming=false;
   if(pull<.08){reset(false);return;}
   const delta=origin.clone().sub(currentPoint);
@@ -121,10 +152,17 @@ mount.addEventListener("pointerup",()=>{
 });
 
 function updateBands(){
-  function tube(a,b,tube){const mid=a.clone().add(b).multiplyScalar(.5);tube.position.copy(mid);tube.scale.set(1,b.distanceTo(a),1);tube.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());}
-  tube(new THREE.Vector3(-.67,3.05,.12).add(slingshot.position),currentPoint.clone(),bandL);
-  tube(new THREE.Vector3(.67,3.05,.12).add(slingshot.position),currentPoint.clone(),bandR);
+  function tube(a,b,mesh){
+    const direction=b.clone().sub(a), distance=direction.length();
+    mesh.position.copy(a).add(b).multiplyScalar(.5);
+    mesh.scale.set(1,distance,1);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  }
+  tube(anchorL,currentPoint,bandL);
+  tube(anchorR,currentPoint,bandR);
   pouch.position.copy(currentPoint);
+  const tension=.68+pull*.55;
+  bandL.scale.z=tension; bandR.scale.z=tension;
 }
 function resetBands(){pouch.position.copy(origin);updateBands();}
 
@@ -156,7 +194,7 @@ let previousVelocity=new CANNON.Vec3();
 charlie.body.addEventListener("collide",event=>{
   if(state!=="LAUNCHED"&&state!=="IN_FLIGHT"&&state!=="IMPACT"&&state!=="LANDING")return;
   const speed=Math.abs(charlie.body.velocity.y);
-  if(speed>1.5){
+  if(speed>1.1){
     landed=true;
     setState("IMPACT");
     charlie.setExpression("shocked");charlie.setAnimation("landing");charlie.triggerLanding();impactCooldown=.45;settledSeconds=0;
@@ -181,16 +219,16 @@ function updateState(){
     const angularSpeed=charlie.body.angularVelocity.length();
     if(impactCooldown>0) impactCooldown-=.016;
 
-    if(landed && height<.82) {
-      charlie.body.linearDamping=0.82;
-      charlie.body.angularDamping=0.98;
-    }
+    const onGround=height<.72;
+    const isContact=onGround;
+    const isResting=isContact && speed<.32 && angularSpeed<.42 && charlie.body.velocity.y<.20;
 
-    const onGround=height<.82;
-    const isResting=onGround && speed<.85 && angularSpeed<1.15 && Math.abs(charlie.body.velocity.y)<.55;
     if(isResting){
-      settledSeconds+=.016;
-      if(settledSeconds>.6){
+      if(charlie.body.sleepState===CANNON.Body.SLEEPING){ settledSeconds+=.016; }
+      else settledSeconds+=.016;
+      charlie.body.linearDamping=.28;
+      charlie.body.angularDamping=.72;
+      if(settledSeconds>=.85){
         charlie.body.sleep();
         setState("SETTLED");
         charlie.setAnimation("disappointed");
@@ -198,7 +236,11 @@ function updateState(){
         document.querySelector("#gameplay-instruction").textContent="CHARLIE LANDED — PRESS RESET TO PLAY AGAIN";
       }
     }else{
-      settledSeconds=Math.max(0,settledSeconds-.04);
+      settledSeconds=Math.max(0,settledSeconds-.10);
+      if(landed && charlie.body.position.y<.90){
+        charlie.body.linearDamping=.10;
+        charlie.body.angularDamping=.24;
+      }
     }
 
     if(state=== "IMPACT" && impactCooldown<=0 && !isResting)setState("LANDING");
@@ -210,7 +252,7 @@ charlie.sync();resetBands();setState("READY");reset(false);
 window.__GAMEPLAY_TEST__={
   get state(){return state},get shotCount(){return shotCount},get pullDistance(){return pull*MAX_PULL},get maxPull(){return MAX_PULL},get maxLaunch(){return MAX_LAUNCH},
   get position(){return {x:charlie.body.position.x,y:charlie.body.position.y,z:charlie.body.position.z}},get velocity(){return {x:charlie.body.velocity.x,y:charlie.body.velocity.y,z:charlie.body.velocity.z}},
-  get angularVelocity(){return {x:charlie.body.angularVelocity.x,y:charlie.body.angularVelocity.y,z:charlie.body.angularVelocity.z}},
+  get angularVelocity(){return {x:charlie.body.angularVelocity.x,y:charlie.body.angularVelocity.y,z:charlie.body.angularVelocity.z}},get settledSeconds(){return settledSeconds},get sleeping(){return charlie.body.sleepState===CANNON.Body.SLEEPING},get onGround(){return charlie.body.position.y<.72},
   reset:()=>reset(),launchForTest:(power=.75)=>{const p=MAX_PULL*power;currentPoint.copy(origin).add(new THREE.Vector3(-p,1.1*power,0));pull=power;syncKinematic(currentPoint);updateBands();const delta=origin.clone().sub(currentPoint);const launch=delta.normalize().multiplyScalar(MAX_LAUNCH*power);charlie.body.type=CANNON.Body.DYNAMIC;charlie.body.updateMassProperties();charlie.body.velocity.set(launch.x,launch.y,0);charlie.body.angularVelocity.set(.2,-.4,1.0);charlie.body.wakeUp();charlie.setAnimation("falling");shotCount++;document.querySelector("#shot-count").textContent=String(shotCount).padStart(2,"0");setState("LAUNCHED");}
 };
 frame();
