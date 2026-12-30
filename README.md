@@ -1,4 +1,4 @@
-# PlayGround
+# CHOCOLATE RUSH
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub
@@ -16,3 +16,9 @@
 - 👤 [Explore the creator's projects](https://go.ondev.store/guyfrom2003).
 - 🌍 [Create with OMGithub](https://go.ondev.store/).
 <!-- omgithub:readme:end -->
+
+A 3D physics-based slingshot adventure starring Charlie, a chocolate-obsessed hero chasing the legendary Everbar.
+
+**Current stage:** Pre-production foundation only. No gameplay has been implemented yet.
+
+See [the game foundation](docs/GAME_FOUNDATION.md) for the concept, cast, 20-level campaign outline, proposed technical architecture, environment assessment, and staged roadmap.
