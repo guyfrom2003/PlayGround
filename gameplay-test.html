@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#28170f" />
+    <title>Chocolate Rush — Gameplay Test</title>
+  </head>
+  <body>
+    <main id="gameplay" aria-label="Chocolate Rush slingshot gameplay test">
+      <div id="gameplay-stage"></div>
+      <header class="gameplay-header">
+        <a class="brand" href="/" aria-label="Chocolate Rush home"><span>CHOCOLATE</span><strong>RUSH</strong></a>
+        <div class="shot-counter"><span>SHOT COUNT</span><strong id="shot-count">00</strong></div>
+      </header>
+      <aside class="gameplay-status">
+        <span class="metric-label">STATE</span><strong id="gameplay-state">READY</strong>
+        <span class="metric-label">POWER</span><div class="power-track"><i id="power-fill"></i></div>
+      </aside>
+      <button id="reset-gameplay" type="button">RESET</button>
+      <div class="gameplay-instruction" id="gameplay-instruction">DRAG CHARLIE BACKWARDS TO LAUNCH</div>
+    </main>
+    <script type="module" src="/src/gameplay-test.js"></script>
+  </body>
+</html>
