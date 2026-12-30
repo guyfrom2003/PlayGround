@@ -48,7 +48,7 @@ function animate(now) {
   }
 
   physics.step(frameDelta);
-  charlie.sync();
+  charlie.update(frameDelta);
   level.sync();
   sideCamera.update(charlie.mesh.position);
   gameState.update(charlie);

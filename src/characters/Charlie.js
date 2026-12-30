@@ -431,10 +431,13 @@ export class Charlie {
     this.belly.position.y = this.bellyOffset * 0.055;
     this.belly.scale.set(1 + this.bellyOffset * 0.018, 1 - this.bellyOffset * 0.008, 1 + this.bellyOffset * 0.012);
 
-    if (this.body && this.physicsWorld) {
-      this.mesh.position.set(this.body.position.x, this.body.position.y - 0.72, this.body.position.z);
-      this.mesh.quaternion.set(this.body.quaternion.x, this.body.quaternion.y, this.body.quaternion.z, this.body.quaternion.w);
-    }
+    this.sync();
+  }
+
+  sync() {
+    if (!this.body || !this.physicsWorld) return;
+    this.mesh.position.set(this.body.position.x, this.body.position.y - 0.72, this.body.position.z);
+    this.mesh.quaternion.set(this.body.quaternion.x, this.body.quaternion.y, this.body.quaternion.z, this.body.quaternion.w);
   }
 
   reset() {
