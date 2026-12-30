@@ -8,17 +8,17 @@ test("a body falls, collides with ground, and settles", () => {
   const ground = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(10, 0.25, 10)) });
   ground.position.set(0, -0.25, 0);
   physics.addBody(ground);
-  const ball = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(0.5) });
-  ball.position.set(0, 5, 0);
-  physics.addBody(ball);
+  const box = new CANNON.Body({ mass: 1, shape: new CANNON.Box(new CANNON.Vec3(0.5, 0.5, 0.5)) });
+  box.position.set(0, 5, 0);
+  physics.addBody(box);
 
-  const startY = ball.position.y;
+  const startY = box.position.y;
   for (let i = 0; i < 60; i += 1) physics.step(1 / 60);
-  assert.ok(ball.position.y < startY, "body should fall under gravity");
+  assert.ok(box.position.y < startY, "box should fall under gravity");
 
   for (let i = 0; i < 300; i += 1) physics.step(1 / 60);
-  assert.ok(ball.position.y >= 0.2 && ball.position.y < 1.1, "body should remain near ground");
-  assert.ok(Math.abs(ball.velocity.y) < 1.2, "body should settle naturally");
+  assert.ok(box.position.y >= 0.2 && box.position.y < 1.1, "box should remain near ground");
+  assert.ok(Math.abs(box.velocity.y) < 1.2, "box should settle naturally");
 });
 
 test("two bodies collide and remain stable", () => {
