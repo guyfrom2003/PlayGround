@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eee8dc" />
+    <title>Charlie — Chocolate Rush Character Showcase</title>
+    <script type="module" crossorigin src="/assets/characterShowcase-0z6W-lGa.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/three.module-C6lHJEUR.js">
+    <link rel="modulepreload" crossorigin href="/assets/Charlie-CiCUBUsy.js">
+    <link rel="stylesheet" crossorigin href="/assets/characterShowcase-CgQ5FVBa.css">
+  </head>
+  <body>
+    <main class="showcase">
+      <header class="showcase-header">
+        <a class="showcase-brand" href="/" aria-label="Chocolate Rush home"><span>CHOCOLATE</span><strong>RUSH</strong></a>
+        <div class="character-title"><span>MAIN PROTAGONIST</span><h1>CHARLIE</h1></div>
+        <a class="back-link" href="/">← Back to prototype</a>
+      </header>
+
+      <section class="stage-panel" aria-label="Rotatable full-body Charlie character view">
+        <div id="character-stage"></div>
+        <div class="stage-label"><span></span> REUSABLE CHARACTER MODEL</div>
+      </section>
+
+      <aside class="controls" aria-label="Character controls">
+        <section>
+          <h2>EXPRESSION</h2>
+          <div class="control-grid" id="expression-controls">
+            <button type="button" data-expression="normal" class="active">Normal</button>
+            <button type="button" data-expression="excited">Excited</button>
+            <button type="button" data-expression="shocked">Shocked</button>
+            <button type="button" data-expression="sad">Sad</button>
+          </div>
+        </section>
+        <section>
+          <h2>ANIMATION</h2>
+          <div class="control-grid" id="animation-controls">
+            <button type="button" data-animation="idle" class="active">Idle</button>
+            <button type="button" data-animation="excited">Excited</button>
+            <button type="button" data-animation="disappointed">Disappointed</button>
+            <button type="button" data-animation="falling">Falling</button>
+            <button type="button" data-animation="landing">Landing</button>
+          </div>
+        </section>
+        <section>
+          <h2>CAMERA</h2>
+          <div class="control-grid view-grid" id="view-controls">
+            <button type="button" data-view="front">Front</button>
+            <button type="button" data-view="side">Side</button>
+            <button type="button" data-view="full" class="active">Full body</button>
+          </div>
+        </section>
+        <p class="hint">Drag to rotate · scroll to zoom</p>
+      </aside>
+    </main>
+  </body>
+</html>
