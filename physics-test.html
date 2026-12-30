@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#28170f" />
+    <title>Chocolate Rush — Three.js & Cannon-es Test</title>
+  </head>
+  <body>
+    <main id="physics-test" aria-label="Chocolate Rush 3D and physics test">
+      <header class="test-header">
+        <a class="brand" href="/" aria-label="Chocolate Rush home"><span>CHOCOLATE</span><strong>RUSH</strong></a>
+        <div class="test-title"><span>FOUNDATION CHECK · STEP 02B</span><h1>Three.js + Cannon-es test</h1></div>
+        <button id="reset-physics" type="button">RESET PHYSICS TEST</button>
+      </header>
+      <section class="test-stage" aria-label="Three-dimensional physics demonstration">
+        <div id="scene" aria-label="Rendered perspective 3D scene"></div>
+        <div class="scene-label"><span class="live-dot"></span> LIVE 3D SIMULATION</div>
+        <div class="scene-note">One rotating Three.js cube · three gravity-driven Cannon-es boxes</div>
+      </section>
+      <footer class="test-footer">
+        <div><span class="metric-label">SIMULATION</span><strong id="phase">INITIALIZING</strong></div>
+        <div><span class="metric-label">FIXED STEPS</span><strong id="steps">0</strong></div>
+        <div><span class="metric-label">GROUND CONTACTS</span><strong id="ground-contacts">0</strong></div>
+        <div><span class="metric-label">BOX CONTACTS</span><strong id="box-contacts">0</strong></div>
+        <div><span class="metric-label">MESH SYNC ERROR</span><strong id="sync-error">—</strong></div>
+      </footer>
+      <p class="test-caption">The boxes are driven by gravity and rigid-body collisions—not animation. Use reset to run the test again.</p>
+    </main>
+    <script type="module" src="/src/physics-test.js"></script>
+  </body>
+</html>
