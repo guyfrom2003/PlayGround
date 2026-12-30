@@ -19,6 +19,8 @@
 
 A 3D physics-based slingshot adventure starring Charlie, a chocolate-obsessed hero chasing the legendary Everbar.
 
-**Current stage:** Pre-production foundation only. No gameplay has been implemented yet.
+**Current stage:** Step 02 complete — an executable Three.js/Cannon-es prototype is implemented with Charlie, a slingshot, a physical ground, and collidable structures.
+
+Run `npm install`, then `npm run dev` and open `http://localhost:3002/`.
 
 See [the game foundation](docs/GAME_FOUNDATION.md) for the concept, cast, 20-level campaign outline, proposed technical architecture, environment assessment, and staged roadmap.
