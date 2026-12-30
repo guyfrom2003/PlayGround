@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         physicsTest: resolve(import.meta.dirname, 'physics-test.html'),
+        characterShowcase: resolve(import.meta.dirname, 'character-showcase.html'),
       },
     },
   },
