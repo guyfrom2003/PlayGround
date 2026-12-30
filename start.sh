@@ -2,25 +2,27 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT="${PORT:-3000}"
 BUILD_DIR="$PROJECT_DIR/dist"
+PORT="${PORT:-3000}"
 WEB_DIR="${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}"
 
-cd "$PROJECT_DIR"
-
-log_time() {
+run_timed() {
   local label="$1"
   shift
   echo "[start] $label"
   /usr/bin/time -p "$@"
 }
 
-mkdir -p "$BUILD_DIR" "$WEB_DIR"
-
-log_time "validate static source" test -f "$PROJECT_DIR/index.html"
-log_time "copy static output" bash -c 'cp -f "$1/index.html" "$2/index.html"' _ "$PROJECT_DIR" "$BUILD_DIR"
-
-log_time "validate built output" test -f "$BUILD_DIR/index.html"
-/usr/bin/printf '{"project":"%s","directory":"%s"}\n' "$PROJECT_DIR" "$BUILD_DIR" > "$WEB_DIR/deployment-output.json"
-
-log_time "start foreground server" python3 -m http.server "$PORT" --directory "$BUILD_DIR" --bind 0.0.0.0
+run_timed "change to project directory" cd "$PROJECT_DIR"
+run_timed "validate npm project and lockfile" test -f "$PROJECT_DIR/package.json" "$PROJECT_DIR/package-lock.json"
+run_timed "install locked dependencies" npm ci
+run_timed "build production application" npm run build
+run_timed "validate built application entry" test -s "$BUILD_DIR/index.html"
+run_timed "create worker metadata directory" mkdir -p "$WEB_DIR"
+run_timed "write deployment metadata" node --input-type=module -e '
+  import { mkdirSync, writeFileSync } from "node:fs";
+  const [project, directory, output] = process.argv.slice(1);
+  mkdirSync(new URL(".", `file://${output}`), { recursive: true });
+  writeFileSync(output, `${JSON.stringify({ project, directory })}\n`);
+' "$PROJECT_DIR" "$BUILD_DIR" "$WEB_DIR/deployment-output.json"
+run_timed "serve built application in foreground on port $PORT" "$PROJECT_DIR/node_modules/.bin/vite" preview --host 0.0.0.0 --port "$PORT" --strictPort
